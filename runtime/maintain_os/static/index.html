@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2d"><title>Maintain OS — Agentic CMMS</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section id="login" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">M</div>
+      <p class="eyebrow">AGENTIC CMMS</p>
+      <h1>Maintain OS</h1>
+      <p class="muted" data-i18n="login_intro">A practical maintenance workspace with governed AI assistance.</p>
+      <div id="demo-login">
+        <label for="login-user" data-i18n="demo_user">Demo user</label>
+        <select id="login-user">
+          <option value="admin">Administrator</option><option value="planner">Maintenance Planner</option>
+          <option value="supervisor">Maintenance Supervisor</option><option value="technician">Field Technician</option>
+          <option value="requester">Operations Requester</option>
+        </select>
+      </div>
+      <div id="password-login" class="hidden">
+        <label for="login-username" data-i18n="login_username">Username</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" maxlength="128">
+        <label for="login-password" data-i18n="login_password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128">
+      </div>
+      <button id="login-button" class="primary full" data-i18n="sign_in">Sign in</button>
+      <div id="login-note" class="login-note"><strong data-i18n="demo_notice">Local demonstration</strong><span data-i18n="demo_detail">No password is used in demo mode. Do not expose this mode to the public internet.</span></div>
+      <div class="login-language"><button data-lang="en">EN</button><button data-lang="ar">العربية</button><button data-lang="zh">中文</button></div>
+    </div>
+  </section>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">M</div><div><strong>Maintain OS</strong><small>Agentic CMMS</small></div></div>
+      <nav id="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span>◫</span><span data-i18n="overview">Overview</span></button>
+        <button class="nav-item" data-view="assets"><span>▣</span><span data-i18n="assets">Assets</span></button>
+        <button class="nav-item" data-view="requests"><span>▤</span><span data-i18n="requests">Requests</span></button>
+        <button class="nav-item" data-view="workorders"><span>⚙</span><span data-i18n="work_orders">Work orders</span></button>
+        <button class="nav-item" data-view="pm"><span>◷</span><span data-i18n="preventive">Preventive</span></button>
+        <button class="nav-item" data-view="inventory"><span>▥</span><span data-i18n="inventory">Inventory</span></button>
+        <button class="nav-item" data-view="signals"><span>⌁</span><span data-i18n="signals_events">Signals & events</span><span id="event-badge" class="nav-count">0</span></button>
+        <button class="nav-item" data-view="agents"><span>✳</span><span data-i18n="agent_hub">Agent hub</span></button>
+        <button class="nav-item" data-view="audit"><span>☷</span><span data-i18n="audit">Audit</span></button>
+        <button class="nav-item hidden" data-view="users"><span>♙</span><span data-i18n="users">Users</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="system-status"><span class="pulse"></span><span data-i18n="local_sqlite">Local SQLite runtime</span></div><button id="logout-button" class="ghost full" data-i18n="sign_out">Sign out</button></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="crumb" data-i18n="workspace">WORKSPACE</div><h2 id="page-title">Overview</h2></div>
+        <div class="top-actions"><span class="db-pill"><span class="pulse"></span> SQLite</span><select id="language" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option><option value="zh">中文</option></select><div id="user-menu" class="user-menu"></div></div>
+      </header>
+      <section id="view" class="view-content" tabindex="-1"><div class="loading">Loading workspace…</div></section>
+      <footer class="footer"><span>Maintain OS <span id="version"></span></span><span data-i18n="prototype_warning">Local alpha runtime — not approved for production plant operations.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="form-dialog" class="form-dialog"><form id="dynamic-form" method="dialog"><div class="dialog-head"><h3 id="dialog-title"></h3><button type="button" id="dialog-close" class="icon-button" aria-label="Close">×</button></div><div id="dialog-fields" class="dialog-fields"></div><div class="dialog-actions"><button type="button" id="dialog-cancel" class="secondary" data-i18n="cancel">Cancel</button><button type="submit" class="primary" data-i18n="save">Save</button></div></form></dialog>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

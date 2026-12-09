@@ -1,0 +1,159 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-cmms"
+version = "0.1.0"
+description = "Open-source, ERP-embeddable, agent-native CMMS/EAM with governed multi-agent workflows"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Agentic CMMS contributors" }]
+keywords = ["cmms", "eam", "maintenance", "reliability", "agents", "mcp", "ot", "scada"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: FastAPI",
+  "Intended Audience :: Manufacturing",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "sqlalchemy>=2.0.30,<3",
+  "alembic>=1.13,<2",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3,<3",
+  "pyjwt>=2.8,<3",
+  "argon2-cffi>=23.1",
+  "python-multipart>=0.0.9",
+  "pyyaml>=6.0,<7",
+  "httpx>=0.27,<1",
+  "jsonschema>=4.22,<5",
+  "opentelemetry-api>=1.25",
+  "opentelemetry-sdk>=1.25",
+  "opentelemetry-instrumentation-fastapi>=0.46b0",
+  "opentelemetry-instrumentation-sqlalchemy>=0.46b0",
+  "opentelemetry-exporter-otlp-proto-http>=1.25",
+  "gmqtt>=0.7,<1",
+  "langgraph>=0.2",
+  "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "pytest-asyncio>=0.23",
+  "pytest-cov>=5.0",
+  "hypothesis>=6.100",
+  "schemathesis>=3.30",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "import-linter>=2.1",
+  "types-PyYAML>=6.0",
+  "cyclonedx-bom>=4.4",
+  "build>=1.2",
+]
+
+[project.scripts]
+cmms-api = "cmms.main:run"
+cmms-worker = "cmms.platform.jobs.worker:run"
+cmms-mcp = "cmms.gateway.mcp_server:run"
+cmms-sim = "simulator.cli:run"
+
+[project.urls]
+Homepage = "https://github.com/agentic-cmms/agentic-cmms"
+Documentation = "https://github.com/agentic-cmms/agentic-cmms/tree/main/docs"
+Issues = "https://github.com/agentic-cmms/agentic-cmms/issues"
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["cmms*", "simulator*"]
+
+[tool.setuptools.package-data]
+cmms = ["py.typed", "**/*.yaml", "**/*.json", "**/*.sql"]
+
+# ---------------------------------------------------------------------------
+# ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests", "tools", "simulator"]
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "DTZ", "T20", "SIM", "RUF", "S", "ANN", "ASYNC"]
+ignore = [
+  "ANN401",  # Any is sometimes the honest type (dynamic schemas, plugin payloads)
+  "S101",    # assert is used in tests and in defensive invariants
+  "B008",    # FastAPI Depends() in defaults is the framework idiom
+  "RUF012",  # ClassVar annotations on mutable class attributes in declarative models
+  "RUF001",  # ambiguous unicode: the product is trilingual (en, zh-Hans, ar)
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "S105", "S106", "S311"]
+"tools/**" = ["T20", "S603", "S607"]
+"simulator/**" = ["T20"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cmms", "simulator"]
+
+# ---------------------------------------------------------------------------
+# mypy (strict)
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = [
+  "gmqtt.*",
+  "langgraph.*",
+  "langchain_core.*",
+  "mcp.*",
+  "schemathesis.*",
+  "cyclonedx.*",
+  "opentelemetry.*",
+]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: requires a real PostgreSQL server",
+  "contract: validates HTTP/event contracts against the schemas",
+  "eval: golden agent scenarios",
+  "slow: long-running property or load tests",
+]
+filterwarnings = ["error", "ignore::DeprecationWarning:opentelemetry.*"]
+
+# ---------------------------------------------------------------------------
+# coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["cmms"]
+branch = true
+omit = ["*/migrations/*", "*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

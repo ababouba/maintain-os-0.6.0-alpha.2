@@ -1,0 +1,38 @@
+# Development stack skeleton (slice S0 finalizes pins and healthchecks).
+# All services are permissively licensed or separately installed (see docs/architecture/24-licensing-and-dependencies.md).
+name: agentic-cmms-dev
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: cmms
+      POSTGRES_PASSWORD: dev-only-change-me
+      POSTGRES_DB: cmms
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes: ["./simulator/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: dev-only-change-me
+    ports: ["8081:8080"]
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    ports: ["4317:4317", "4318:4318"]
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    ports: ["16686:16686"]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+  plant-simulator:
+    build: ./simulator
+    profiles: ["sim"]
+    depends_on: [mosquitto]
+volumes:
+  pgdata: {}

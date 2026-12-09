@@ -1,0 +1,38 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:bd3d3ae2-7528-474e-99d8-64c9557ff4c6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-09T06:13:18Z",
+    "component": {
+      "type": "application",
+      "name": "agentic-cmms-maintain-os-local-runtime",
+      "version": "0.6.0-alpha.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:generic/agentic-cmms-maintain-os-local-runtime@0.6.0-alpha.2",
+      "description": "Python standard-library HTTP runtime using the SQLite library bundled with Python."
+    },
+    "properties": [
+      {
+        "name": "maintain-os:profile",
+        "value": "local-sqlite"
+      },
+      {
+        "name": "maintain-os:third-party-python-dependencies",
+        "value": "none"
+      },
+      {
+        "name": "maintain-os:legacy-web-dependencies-included",
+        "value": "false"
+      }
+    ]
+  },
+  "components": []
+}

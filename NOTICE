@@ -1,0 +1,6 @@
+Agentic CMMS
+Copyright 2026 The Agentic CMMS Authors
+
+This product depends on third-party packages that are distributed separately by their respective authors and under their respective licenses. The Apache-2.0 license for this repository does not relicense those dependencies.
+
+Before redistributing a built application or container, maintainers must generate and review a Software Bill of Materials (SBOM), preserve required upstream notices, and publish a third-party notices file. The dependency/license policy is described in docs/architecture/24-licensing-and-dependencies.md.

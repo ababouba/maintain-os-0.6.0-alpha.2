@@ -1,0 +1,3 @@
+# Repository validation tools only; the default runtime uses Python's standard library.
+PyYAML>=6.0,<7
+jsonschema>=4.20,<5

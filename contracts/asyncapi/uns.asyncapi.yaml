@@ -1,0 +1,62 @@
+asyncapi: 3.0.0
+info:
+  title: Unified Namespace (UNS) - OT telemetry contract
+  version: 0.1.0
+  description: |
+    MQTT 5 topic space for plant telemetry. Edge gateways publish outbound-only (CON-001, REQ-PLT-002).
+    Ingestion subscribes read-only. No component may publish to OT command topics (REQ-CMN-105).
+    Sparkplug B payloads are accepted and translated to this contract by the ingestion service (REQ-CMN-106).
+defaultContentType: application/json
+servers:
+  site-broker:
+    host: broker.site.invalid
+    protocol: mqtts
+    description: Site DMZ broker with TLS and per-client ACLs.
+channels:
+  signalSample:
+    address: '{enterprise}/{site}/{area}/{line}/{cell}/{asset}/{signal}'
+    parameters:
+      enterprise: {}
+      site: {}
+      area: {}
+      line: {}
+      cell: {}
+      asset: {}
+      signal: {}
+    messages:
+      sample:
+        $ref: '#/components/messages/SignalSample'
+  gatewayHealth:
+    address: '_sys/{site}/{gateway}/health'
+    parameters: { site: {}, gateway: {} }
+    messages:
+      health: { $ref: '#/components/messages/GatewayHealth' }
+  sparkplug:
+    address: 'spBv1.0/{group}/{messageType}/{edgeNode}/{device}'
+    parameters: { group: {}, messageType: { enum: [NBIRTH, NDEATH, DBIRTH, DDEATH, NDATA, DDATA, STATE] }, edgeNode: {}, device: {} }
+    messages:
+      payload: { $ref: '#/components/messages/SparkplugPayload' }
+operations:
+  publishSample:
+    action: send
+    channel: { $ref: '#/channels/signalSample' }
+    summary: Edge gateway publishes normalized samples (publish-only on its own namespace).
+  receiveSample:
+    action: receive
+    channel: { $ref: '#/channels/signalSample' }
+    summary: Ingestion subscribes read-only.
+  publishHealth:
+    action: send
+    channel: { $ref: '#/channels/gatewayHealth' }
+components:
+  messages:
+    SignalSample:
+      payload: { $ref: '../jsonschema/signal-sample.json' }
+    GatewayHealth:
+      payload:
+        type: object
+        required: [gateway_id, ts, version]
+        properties: { gateway_id: { type: string }, ts: { type: string, format: date-time }, version: { type: string }, buffer_depth: { type: integer }, sources: { type: array, items: { type: object } }, cert_expires_at: { type: string, format: date-time } }
+    SparkplugPayload:
+      contentType: application/x-protobuf
+      payload: { type: string, description: Sparkplug B protobuf; decoded by ingestion }

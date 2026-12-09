@@ -1,0 +1,49 @@
+id: AGT-03
+name: Work Planner
+purpose: "Draft job plans and work packages (steps, labor, parts, tools, skills, permit requirements) from history, manuals, and FMEA with citations and diffs against baselines."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Drafts only; activation requires human approval."
+graph: work_package_drafting
+tools:
+  - TOOL-AST-03
+  - TOOL-AST-04
+  - TOOL-KNW-01
+  - TOOL-KNW-02
+  - TOOL-PLN-02
+  - TOOL-PLN-04
+  - TOOL-INV-01
+  - TOOL-SAF-01
+  - TOOL-WOR-04
+  - TOOL-PRP-01
+inputs:
+  - "approved demand or work order"
+  - "job plan baseline"
+outputs:
+  - "job plan draft"
+  - "work package draft"
+  - "readiness gaps"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-023
+  - SCN-025
+  - SCN-001
+failure_modes:
+  - "missing safety step"
+  - "stale procedure"
+  - "unsupported part substitution"
+forbidden:
+  - "author safety text"
+  - "release work orders"
+  - "approve permits"
+requirements:
+  - REQ-PLN-007
+  - REQ-PLN-005
+  - REQ-WOR-023
+locales: [en, zh-Hans, ar]

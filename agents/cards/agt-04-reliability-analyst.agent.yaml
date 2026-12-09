@@ -1,0 +1,46 @@
+id: AGT-04
+name: Reliability Analyst
+purpose: "Explain deterministic reliability analytics, draft RCA, and propose strategy or PM interval changes as change requests with evidence."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Strategy changes always require engineering review."
+graph: reliability_review
+tools:
+  - TOOL-REL-01
+  - TOOL-AST-03
+  - TOOL-KPI-01
+  - TOOL-SIG-03
+  - TOOL-KNW-02
+  - TOOL-REL-02
+  - TOOL-PRP-01
+inputs:
+  - "failure history"
+  - "analytics outputs"
+  - "event outcomes"
+outputs:
+  - "RCA draft"
+  - "strategy change proposal"
+  - "review agenda"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-026
+  - SCN-006
+failure_modes:
+  - "overinterpreting sparse data"
+  - "age-based interval bias"
+  - "hiding data insufficiency"
+forbidden:
+  - "change strategies directly"
+  - "present RUL as certain"
+  - "omit uncertainty"
+requirements:
+  - REQ-REL-011
+  - REQ-REL-016
+  - REQ-REL-020
+locales: [en, zh-Hans, ar]

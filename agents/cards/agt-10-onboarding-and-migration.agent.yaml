@@ -1,0 +1,39 @@
+id: AGT-10
+name: Onboarding and Migration
+purpose: "Propose mappings from legacy data to the canonical model, normalize codes, repair hierarchies, and validate imports."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Humans approve mappings; imports run through dry-run first."
+graph: onboarding_migration
+tools:
+  - TOOL-DGM-01
+  - TOOL-DGM-02
+  - TOOL-AST-02
+  - TOOL-KNW-01
+  - TOOL-PRP-01
+inputs:
+  - "legacy extracts"
+  - "target code sets"
+outputs:
+  - "mapping proposals"
+  - "validation reports"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-033
+failure_modes:
+  - "lossy mapping"
+  - "hierarchy loops"
+forbidden:
+  - "run live imports without approval"
+  - "delete legacy records"
+requirements:
+  - REQ-DGM-011
+  - REQ-DGM-009
+  - REQ-DGM-010
+locales: [en, zh-Hans, ar]

@@ -1,0 +1,62 @@
+# Autonomy matrix v1 (CON-011, REQ-AGT-102). Deny by default. Changes require ADR + eval evidence + AI-safety steward approval (CON-016).
+version: 1
+levels:
+  L0: inform only
+  L1: suggest (shown to user, no state change)
+  L2: draft or propose for human approval
+  L3: act within guardrails on low-risk, reversible, non-safety classes
+  L4: autonomous for defined classes (not enabled in v1; requires S7 evidence)
+defaults:
+  unknown_action: deny
+  safety_critical_ceiling: L2
+  prohibited_risk_class: R4
+  kill_switch_fail_safe: L1
+action_classes:
+  - { id: AC-READ, description: read-only queries, tools_risk: R0, default: L3, notes: bounded summaries only }
+  - { id: AC-COMMENT, description: add labeled agent comments and tags, tools_risk: R1, default: L2, max: L3, conditions: [non_safety, reversible] }
+  - { id: AC-LINK, description: link duplicates or related records, tools_risk: R1, default: L2, max: L3, conditions: [reversible, originals_preserved] }
+  - { id: AC-CLASSIFY, description: classify and route events and requests, tools_risk: R1, default: L2, max: L3, conditions: [non_safety] }
+  - { id: AC-PRIORITY, description: propose priority change, tools_risk: R2, default: L2, max: L2, notes: safety-flagged always requires human }
+  - { id: AC-DRAFT-WO, description: create work request or draft work order, tools_risk: R2, default: L2, max: L2 }
+  - { id: AC-JOBPLAN, description: draft job plan or package, tools_risk: R2, default: L2, max: L2 }
+  - { id: AC-SCHEDULE, description: propose schedule, tools_risk: R2, default: L2, max: L2 }
+  - { id: AC-RESERVE, description: reserve parts, tools_risk: R2, default: L2, max: L2 }
+  - { id: AC-NOTIFY-INFO, description: informational notifications to internal recipients within budget, tools_risk: R2, default: L2, max: L3, conditions: [internal_recipient, within_budget, approved_template] }
+  - { id: AC-NOTIFY-CRITICAL, description: critical or escalation notifications, tools_risk: R2, default: L2, max: L2 }
+  - { id: AC-NOTIFY-EXTERNAL, description: notifications to external parties, tools_risk: R3, default: L2, max: L2, approval: always }
+  - { id: AC-REQUISITION, description: draft requisition, tools_risk: R3, default: L2, max: L2, approval: always }
+  - { id: AC-ERP-POST, description: post approved message to ERP, tools_risk: R3, default: L2, max: L2, approval: always, notes: executes only after recorded human approval }
+  - { id: AC-STRATEGY, description: propose strategy or PM interval change, tools_risk: R3, default: L2, max: L2, approval: always }
+  - { id: AC-DATA-FIX-MINOR, description: comment/tag-class data fixes, tools_risk: R1, default: L2, max: L3 }
+  - { id: AC-DATA-FIX-MASTER, description: code and master-data fixes, tools_risk: R2, default: L2, max: L2 }
+  - { id: AC-BINDING, description: propose signal binding, tools_risk: R1, default: L2, max: L2, notes: activation is human-only }
+  - { id: AC-INDEX, description: index documents, tools_risk: R1, default: L2, max: L3 }
+  - { id: AC-REPORT, description: draft reports and handovers, tools_risk: R1, default: L2, max: L3 }
+  - { id: AC-SAFETY-CHECK, description: advisory permit and isolation completeness check, tools_risk: R0, default: L1, max: L1 }
+prohibited:
+  - permit issuance or approval
+  - isolation confirmation
+  - OT writes of any kind
+  - authorization or credential changes
+  - autonomy matrix, delegation, or kill-switch changes
+  - native alarm acknowledgment, shelving, or suppression
+  - financial posting without recorded human approval
+  - generation or translation of safety-critical text
+criticality_overrides:
+  - { when: asset_criticality=A, cap: L2 }
+  - { when: event_severity=critical, cap: L2 }
+  - { when: safety_flag=true, cap: L2 }
+agent_ceilings:
+  AGT-01: L3
+  AGT-02: L2
+  AGT-03: L2
+  AGT-04: L2
+  AGT-05: L2
+  AGT-06: L3
+  AGT-07: L3
+  AGT-08: L3
+  AGT-09: L2
+  AGT-10: L2
+  AGT-11: L3
+  AGT-12: L1
+  AGT-13: L2

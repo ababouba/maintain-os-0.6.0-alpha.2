@@ -1,0 +1,64 @@
+asyncapi: 3.0.0
+info:
+  title: Domain and OT event catalog
+  version: 0.1.0
+  description: |
+    CloudEvents-enveloped domain events delivered at-least-once via the transactional outbox (REQ-PLT-015).
+    Each event type has an id (EVT-*) used for traceability. Consumers must be idempotent.
+defaultContentType: application/cloudevents+json
+channels:
+  events:
+    address: 'events.{area}.{name}'
+    parameters: { area: {}, name: {} }
+    messages:
+      envelope: { payload: { $ref: '#/components/schemas/CloudEvent' } }
+components:
+  schemas:
+    CloudEvent:
+      type: object
+      required: [specversion, id, source, type, time, tenantid, data]
+      properties:
+        specversion: { const: '1.0' }
+        id: { type: string }
+        source: { type: string }
+        type: { type: string }
+        time: { type: string, format: date-time }
+        tenantid: { type: string }
+        traceid: { type: string }
+        dataschemaversion: { type: string }
+        data: { type: object }
+x-event-types:
+  - { id: EVT-AST-01, name: asset.created, summary: Asset created }
+  - { id: EVT-AST-02, name: asset.updated, summary: Asset attributes or status changed }
+  - { id: EVT-AST-03, name: asset.retired, summary: Asset retired }
+  - { id: EVT-AST-04, name: asset.moved, summary: Asset installed at a new location }
+  - { id: EVT-DEM-01, name: request.created, summary: Work request or finding created }
+  - { id: EVT-DEM-02, name: request.converted, summary: Request converted to work order }
+  - { id: EVT-WOR-01, name: work_order.created, summary: Work order created }
+  - { id: EVT-WOR-02, name: work_order.released, summary: Work order released }
+  - { id: EVT-WOR-03, name: work_order.completed, summary: Technical completion }
+  - { id: EVT-WOR-04, name: work_order.closed, summary: Business closure }
+  - { id: EVT-WOR-05, name: work_order.state_changed, summary: Any state transition }
+  - { id: EVT-PMP-01, name: pm.due, summary: PM occurrence due }
+  - { id: EVT-PMP-02, name: pm.generated, summary: PM work order generated }
+  - { id: EVT-INV-01, name: stock.low, summary: Stock below policy }
+  - { id: EVT-INV-02, name: reservation.changed, summary: Reservation created or changed }
+  - { id: EVT-OT-01, name: signal.quality_changed, summary: Signal quality state changed }
+  - { id: EVT-OT-02, name: indicator.threshold_crossed, summary: Indicator crossed threshold with persistence }
+  - { id: EVT-OT-03, name: condition_event.created, summary: Condition event created }
+  - { id: EVT-OT-04, name: alarm.mirrored, summary: Native alarm mirrored read-only }
+  - { id: EVT-OT-05, name: plc.state_changed, summary: PLC run/fault state changed }
+  - { id: EVT-OT-06, name: incident.grouped, summary: Events grouped into an incident }
+  - { id: EVT-OT-07, name: instrument.health, summary: Sensor or instrument health issue }
+  - { id: EVT-SAF-01, name: permit.state_changed, summary: Permit state changed }
+  - { id: EVT-QAL-01, name: calibration.due, summary: Calibration due or overdue }
+  - { id: EVT-QAL-02, name: inspection.failed, summary: Inspection or test failed }
+  - { id: EVT-AGT-01, name: proposal.created, summary: Agent proposal created }
+  - { id: EVT-AGT-02, name: proposal.decided, summary: Proposal decided by human or policy }
+  - { id: EVT-AGT-03, name: delegation.changed, summary: Delegation granted, expired, or revoked }
+  - { id: EVT-AGT-04, name: autonomy.changed, summary: Autonomy matrix version changed }
+  - { id: EVT-ERP-01, name: posting.succeeded, summary: ERP posting acknowledged }
+  - { id: EVT-ERP-02, name: posting.failed, summary: ERP posting failed }
+  - { id: EVT-COL-01, name: notification.sent, summary: Notification sent }
+  - { id: EVT-COL-02, name: acknowledgement.received, summary: Notification acknowledged }
+  - { id: EVT-COL-03, name: escalation.triggered, summary: Escalation timer fired }

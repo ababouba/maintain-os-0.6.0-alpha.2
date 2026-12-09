@@ -1,0 +1,40 @@
+id: AGT-12
+name: Safety Checker
+purpose: "Advisory completeness check of permits, isolations, hazards, and qualifications for a job; never approves or issues anything."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L1
+  notes: "Hard ceiling L1: advisory only (CON-004, CON-031)."
+graph: work_package_drafting
+tools:
+  - TOOL-SAF-01
+  - TOOL-SAF-02
+  - TOOL-WOR-01
+  - TOOL-AST-01
+  - TOOL-PRP-01
+inputs:
+  - "work order"
+  - "permit and isolation records"
+outputs:
+  - "completeness findings"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-034
+  - SCN-013
+failure_modes:
+  - "false assurance"
+  - "stale permit state treated as current"
+forbidden:
+  - "approve or issue permits"
+  - "confirm isolation"
+  - "author safety text"
+requirements:
+  - REQ-SAF-010
+  - REQ-SAF-001
+  - REQ-AGT-003
+locales: [en, zh-Hans, ar]

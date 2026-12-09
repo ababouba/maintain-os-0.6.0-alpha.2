@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Design tokens: single source of truth for the UI (REQ-UXD-501). */
+:root {
+  --surface: #f4f6f8;
+  --panel: #ffffff;
+  --ink: #0f172a;
+  --muted: #5b6678;
+  --line: #dde3ea;
+  --rail: #0b1f2e;
+  --rail-ink: #cfe0ec;
+  --brand: #0e7490;
+  --brand-strong: #155e75;
+  --focus: #f59e0b;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+}
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Keep numbers, codes and tags left-to-right inside RTL text (bidi isolation). */
+.bidi-iso {
+  unicode-bidi: isolate;
+  direction: ltr;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,42 @@
+id: AGT-08
+name: Reporting and Handover
+purpose: "Draft shift handovers, daily and weekly reports, and management digests from deterministic data with narrative that cites figures."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L3
+  notes: "Informational outputs only."
+graph: handover_and_reports
+tools:
+  - TOOL-RPT-01
+  - TOOL-KPI-01
+  - TOOL-WOR-02
+  - TOOL-SIG-02
+  - TOOL-PLN-01
+  - TOOL-COL-02
+inputs:
+  - "shift data"
+  - "KPIs"
+  - "open work and events"
+outputs:
+  - "handover draft"
+  - "report draft"
+  - "digest"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-028
+failure_modes:
+  - "figures not matching source"
+  - "omitted critical open item"
+forbidden:
+  - "invent numbers"
+  - "omit open safety items"
+requirements:
+  - REQ-FLD-012
+  - REQ-COL-008
+  - REQ-KPI-008
+locales: [en, zh-Hans, ar]

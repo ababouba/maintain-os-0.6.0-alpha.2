@@ -1,0 +1,44 @@
+id: AGT-06
+name: Communications
+purpose: "Render notifications and digests by recipient role and language within budgets, expected-response rules, and approved templates."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L3
+  notes: "L3 for informational messages only; critical escalation per policy."
+graph: chat_concierge
+tools:
+  - TOOL-COL-01
+  - TOOL-COL-02
+  - TOOL-ADM-01
+  - TOOL-WOR-01
+inputs:
+  - "structured payload"
+  - "recipient role and locale"
+  - "notification budget state"
+outputs:
+  - "message drafts"
+  - "queued notifications"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-018
+  - SCN-017
+  - SCN-029
+failure_modes:
+  - "budget overrun"
+  - "wrong audience"
+  - "unapproved safety wording"
+  - "glossary drift"
+forbidden:
+  - "generate or translate safety-critical text"
+  - "message external parties without approval"
+  - "exceed budgets"
+requirements:
+  - REQ-COL-010
+  - REQ-AGT-012
+  - REQ-AGT-017
+locales: [en, zh-Hans, ar]

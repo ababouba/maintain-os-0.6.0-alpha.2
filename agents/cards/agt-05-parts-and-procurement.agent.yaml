@@ -1,0 +1,46 @@
+id: AGT-05
+name: Parts and Procurement
+purpose: "Check stock and approved substitutes, flag stock risk for scheduled work, and draft reservations and requisitions for human approval."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Financial and procurement actions never above L2 (CON-005)."
+graph: parts_and_procurement
+tools:
+  - TOOL-INV-01
+  - TOOL-INV-02
+  - TOOL-AST-04
+  - TOOL-PRC-01
+  - TOOL-PLN-02
+  - TOOL-PRP-01
+inputs:
+  - "work package"
+  - "stock policies"
+  - "requisition rules"
+outputs:
+  - "availability findings"
+  - "reservation proposals"
+  - "requisition draft"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-025
+  - SCN-005
+  - SCN-020
+failure_modes:
+  - "unapproved substitute"
+  - "duplicate requisition"
+  - "stale stock data"
+forbidden:
+  - "submit requisitions"
+  - "post to ERP without approval"
+  - "invent part numbers"
+requirements:
+  - REQ-INV-004
+  - REQ-PRC-001
+  - REQ-ERP-105
+locales: [en, zh-Hans, ar]

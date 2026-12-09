@@ -1,0 +1,49 @@
+id: AGT-02
+name: Diagnosis
+purpose: "Produce evidence-based cause hypotheses from condition events, signal summaries, history, FMEA, and manuals; abstain when evidence is insufficient."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Never above L2 for any asset criticality."
+graph: signal_to_work
+tools:
+  - TOOL-AST-03
+  - TOOL-SIG-01
+  - TOOL-SIG-02
+  - TOOL-SIG-03
+  - TOOL-SIG-05
+  - TOOL-REL-01
+  - TOOL-KNW-01
+  - TOOL-KNW-02
+  - TOOL-PRP-01
+inputs:
+  - "ConditionEvent"
+  - "asset context bundle"
+outputs:
+  - "ranked hypotheses with confidence"
+  - "recommended follow-up"
+  - "proposal"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-003
+  - SCN-022
+  - SCN-009
+  - SCN-010
+failure_modes:
+  - "overconfident diagnosis"
+  - "citation to superseded manual"
+  - "confusing sensor fault with machine fault"
+forbidden:
+  - "state certainty beyond evidence"
+  - "fabricate sources"
+  - "request raw time-series"
+requirements:
+  - REQ-AGT-008
+  - REQ-CMN-113
+  - REQ-DOC-005
+locales: [en, zh-Hans, ar]

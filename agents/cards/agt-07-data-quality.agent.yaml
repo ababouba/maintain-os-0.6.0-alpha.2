@@ -1,0 +1,46 @@
+id: AGT-07
+name: Data Quality
+purpose: "Detect data-quality issues, normalize free text to controlled codes, and propose fixes and signal bindings with evidence."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L3
+  notes: "L3 only for comment/tag-class changes; code and master-data changes are L2."
+graph: data_quality_sweep
+tools:
+  - TOOL-DGM-01
+  - TOOL-DGM-02
+  - TOOL-SIG-04
+  - TOOL-AST-02
+  - TOOL-KNW-03
+  - TOOL-PRP-01
+inputs:
+  - "quality rule violations"
+  - "tag lists"
+  - "free-text records"
+outputs:
+  - "fix proposals"
+  - "binding proposals"
+  - "code suggestions"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-027
+  - SCN-036
+  - SCN-033
+failure_modes:
+  - "wrong normalization"
+  - "bad binding with high confidence"
+  - "silent overwrite"
+forbidden:
+  - "overwrite original symptom text"
+  - "activate signal bindings"
+  - "auto-merge assets"
+requirements:
+  - REQ-DGM-013
+  - REQ-CMN-107
+  - REQ-DGM-014
+locales: [en, zh-Hans, ar]

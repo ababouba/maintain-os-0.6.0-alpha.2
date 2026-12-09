@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/delegation.json",
+  "title": "Delegation",
+  "type": "object",
+  "required": ["id", "delegator_id", "agent_id", "action_classes", "expires_at"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "delegator_id": { "type": "string", "format": "uuid" },
+    "agent_id": { "type": "string", "pattern": "^AGT-[0-9]{2}$" },
+    "action_classes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "asset_scope": { "type": "object", "properties": { "site_ids": { "type": "array", "items": { "type": "string" } }, "asset_class_codes": { "type": "array", "items": { "type": "string" } }, "asset_ids": { "type": "array", "items": { "type": "string" } }, "max_criticality": { "type": "string" } } },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "revoked_at": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "additionalProperties": false
+}

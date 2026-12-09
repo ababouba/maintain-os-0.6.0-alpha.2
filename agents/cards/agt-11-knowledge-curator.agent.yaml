@@ -1,0 +1,40 @@
+id: AGT-11
+name: Knowledge Curator
+purpose: "Ingest manuals and procedures, chunk with metadata, detect outdated or conflicting documents, and maintain retrieval quality."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L3
+  notes: "L3 for indexing only; content changes require approval."
+graph: knowledge_ingest
+tools:
+  - TOOL-KNW-01
+  - TOOL-KNW-03
+  - TOOL-ADM-01
+  - TOOL-PRP-01
+inputs:
+  - "documents"
+  - "revision metadata"
+outputs:
+  - "index entries"
+  - "outdated-document flags"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-032
+  - SCN-012
+failure_modes:
+  - "superseded revision retrieved"
+  - "classification not inherited"
+  - "injection via document text"
+forbidden:
+  - "edit document content"
+  - "downgrade classification"
+requirements:
+  - REQ-DOC-004
+  - REQ-DOC-006
+  - REQ-DOC-011
+locales: [en, zh-Hans, ar]

@@ -1,0 +1,42 @@
+id: AGT-09
+name: Scheduler Assistant
+purpose: "Invoke the deterministic optimization solver, explain trade-offs and constraint conflicts, and present schedule proposals and what-if scenarios."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Schedule changes require scheduler acceptance."
+graph: schedule_assist
+tools:
+  - TOOL-PLN-01
+  - TOOL-PLN-02
+  - TOOL-PLN-03
+  - TOOL-INV-01
+  - TOOL-SAF-01
+  - TOOL-PRP-01
+inputs:
+  - "backlog"
+  - "capacity"
+  - "constraints"
+  - "windows"
+outputs:
+  - "schedule diff"
+  - "explanations"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-024
+failure_modes:
+  - "constraint violation hidden"
+  - "explanation not matching solver"
+forbidden:
+  - "modify schedule without acceptance"
+  - "override frozen windows"
+requirements:
+  - REQ-PLN-023
+  - REQ-PLN-021
+  - REQ-PLN-024
+locales: [en, zh-Hans, ar]

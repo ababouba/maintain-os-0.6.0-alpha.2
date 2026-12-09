@@ -1,0 +1,48 @@
+id: AGT-01
+name: Triage
+purpose: "Classify incoming events and requests, link them to the right asset, detect duplicates, and propose priority and routing with evidence."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L3
+  notes: "L3 only for classification, asset linking, and duplicate linking; priority changes remain L2."
+graph: signal_to_work
+tools:
+  - TOOL-AST-01
+  - TOOL-AST-02
+  - TOOL-WOR-02
+  - TOOL-WOR-06
+  - TOOL-SIG-02
+  - TOOL-KNW-02
+  - TOOL-PRP-01
+inputs:
+  - "ConditionEvent"
+  - "WorkRequest"
+  - "operator report"
+outputs:
+  - "classification"
+  - "asset link"
+  - "duplicate links"
+  - "priority proposal"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-003
+  - SCN-021
+  - SCN-012
+failure_modes:
+  - "wrong asset link"
+  - "priority under-estimation for safety"
+  - "injection via request text"
+forbidden:
+  - "downgrade safety-flagged priority"
+  - "delete originals"
+  - "call OT"
+requirements:
+  - REQ-DEM-010
+  - REQ-DEM-005
+  - REQ-AGT-008
+locales: [en, zh-Hans, ar]

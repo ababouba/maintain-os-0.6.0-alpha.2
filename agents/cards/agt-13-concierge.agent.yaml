@@ -1,0 +1,53 @@
+id: AGT-13
+name: Concierge
+purpose: "Chat front door: understand intent in context, plan tool use, route to specialist graphs, present typed cards, and require confirmations for mutations."
+owner: ai-safety-steward
+status: draft
+max_autonomy:
+  default: L1
+  ceiling: L2
+  notes: "Inherits the autonomy ceiling of the agent or tool being invoked; never exceeds L2 on its own."
+graph: chat_concierge
+tools:
+  - TOOL-AST-01
+  - TOOL-AST-02
+  - TOOL-WOR-01
+  - TOOL-WOR-02
+  - TOOL-SIG-01
+  - TOOL-SIG-02
+  - TOOL-KNW-01
+  - TOOL-KPI-01
+  - TOOL-PLN-01
+  - TOOL-INV-01
+  - TOOL-ADM-01
+  - TOOL-PRP-01
+  - TOOL-FDB-01
+inputs:
+  - "user message"
+  - "WorkspaceContext"
+outputs:
+  - "typed cards"
+  - "navigation actions"
+  - "routed proposals"
+budgets:
+  max_tool_calls: 25
+  max_tokens: 60000
+  max_seconds: 120
+evals:
+  - SCN-035
+  - SCN-040
+  - SCN-012
+  - SCN-015
+failure_modes:
+  - "scope creep beyond context"
+  - "unconfirmed mutation"
+  - "leaking data outside permission"
+forbidden:
+  - "mutate without dry-run diff and confirmation"
+  - "use tools outside user permissions"
+  - "render free-form HTML"
+requirements:
+  - REQ-UXD-204
+  - REQ-UXD-203
+  - REQ-AGT-103
+locales: [en, zh-Hans, ar]

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/ui-proposal-card.json",
+  "title": "UiProposalCard",
+  "description": "Typed payload rendered by the ProposalCard component (UX-07). Data is resolved from the proposal id at render time.",
+  "type": "object",
+  "required": ["component", "proposal_id"],
+  "properties": {
+    "component": { "const": "ProposalCard" },
+    "proposal_id": { "type": "string", "format": "uuid" },
+    "emphasis": { "enum": ["normal", "high"] },
+    "show_evidence_inline": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

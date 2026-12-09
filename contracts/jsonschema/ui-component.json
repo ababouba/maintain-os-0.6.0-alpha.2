@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/ui-component.json",
+  "title": "UiComponent",
+  "description": "Discriminated union of registered agent UI components (UX-07). Unknown components degrade to text.",
+  "oneOf": [
+    { "$ref": "ui-proposal-card.json" },
+    { "type": "object", "required": ["component", "entity", "changes"], "properties": { "component": { "const": "DiffCard" }, "entity": { "type": "object" }, "changes": { "type": "array" }, "policy_decision": { "type": "object" } } },
+    { "type": "object", "required": ["component", "signal_ids", "window"], "properties": { "component": { "const": "SignalChartCard" }, "signal_ids": { "type": "array", "items": { "type": "string" } }, "window": { "type": "object" }, "markers": { "type": "array" } } },
+    { "type": "object", "required": ["component", "work_order_draft"], "properties": { "component": { "const": "WorkOrderDraftCard" }, "work_order_draft": { "type": "object" } } },
+    { "type": "object", "required": ["component", "items"], "properties": { "component": { "const": "PartsAvailabilityCard" }, "items": { "type": "array" } } },
+    { "type": "object", "required": ["component", "route"], "properties": { "component": { "const": "NavigationAction" }, "route": { "type": "string" }, "params": { "type": "object" }, "highlight": { "type": "array" } } },
+    { "type": "object", "required": ["component", "text"], "properties": { "component": { "const": "Text" }, "text": { "type": "string" }, "citations": { "type": "array" } } }
+  ]
+}

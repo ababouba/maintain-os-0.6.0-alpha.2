@@ -1,0 +1,411 @@
+# MCP tool catalog (source of truth for the tool gateway; REQ-AGT-004)
+# Specification target: MCP 2026-07-28. Risk classes: R0 read, R1 low-impact reversible write, R2 operational write, R3 high-impact, R4 prohibited (see `prohibited`).
+version: 0.1.0
+risk_classes:
+  R0: { description: read only, autonomy_cap: L3 }
+  R1: { description: low-impact reversible write (comments, tags, links, proposals), autonomy_cap: L3 }
+  R2: { description: operational write (requests, drafts, reservations, schedule proposals, notifications), autonomy_cap: L2 }
+  R3: { description: high-impact (financial, strategy, external parties, safety-adjacent), autonomy_cap: L2, approval: always }
+  R4: { description: prohibited for agents under any configuration, autonomy_cap: none }
+common_controls: [authenticated agent identity, on_behalf_of, delegation_id, tenant, scopes, idempotency_key, dry_run, rate_limit, budget, output_schema_validation, classification_filter, audit, trace]
+tools:
+  - id: TOOL-AST-01
+    name: get_asset
+    risk_class: R0
+    scopes: [asset.read]
+    description: "Return asset summary: class, location path, status, criticality, key attributes, open work counts, active events (references plus bounded summary)."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-AST-018]
+  - id: TOOL-AST-02
+    name: search_assets
+    risk_class: R0
+    scopes: [asset.read]
+    description: "Search assets by text, hierarchy, class, criticality, signals, open work; returns ids and short summaries."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-AST-020]
+  - id: TOOL-AST-03
+    name: get_asset_history_summary
+    risk_class: R0
+    scopes: [asset.read, wo.read]
+    description: "Summarize failures, repairs, parts, and findings for an asset over a window with source references."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-AST-018]
+  - id: TOOL-AST-04
+    name: get_bom
+    risk_class: R0
+    scopes: [asset.read, inventory.read]
+    description: "Return technical BOM and linked inventory items with stock status."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-AST-009]
+  - id: TOOL-SIG-01
+    name: get_signal_summary
+    risk_class: R0
+    scopes: [signal.read]
+    description: "Return rollup statistics, baseline comparison, and quality for signals over a window. Never raw bulk samples (CON-003)."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-CMN-005]
+  - id: TOOL-SIG-02
+    name: get_condition_events
+    risk_class: R0
+    scopes: [event.read]
+    description: "List condition events and incidents for an asset or incident id with evidence references."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-CMN-020]
+  - id: TOOL-SIG-03
+    name: get_indicator_trends
+    risk_class: R0
+    scopes: [signal.read]
+    description: "Return indicator trends, slopes, time-to-threshold estimates with intervals and validation status."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-CMN-042]
+  - id: TOOL-SIG-04
+    name: propose_signal_binding
+    risk_class: R1
+    scopes: [signal.bind.propose]
+    description: "Create a proposed signal binding with confidence and rationale; activation requires human approval (REQ-CMN-107)."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-CMN-107]
+  - id: TOOL-SIG-05
+    name: get_plc_state
+    risk_class: R0
+    scopes: [signal.read]
+    description: "Return PLC run state, counters, and recent fault codes with mapped descriptions."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-CMN-030]
+  - id: TOOL-WOR-01
+    name: get_work_order
+    risk_class: R0
+    scopes: [wo.read]
+    description: "Return work order summary, state, operations, parts, permits, comments, and history references."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-WOR-001]
+  - id: TOOL-WOR-02
+    name: search_work_orders
+    risk_class: R0
+    scopes: [wo.read]
+    description: "Search work orders by asset, state, type, text, date; returns ids and summaries."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-WOR-001]
+  - id: TOOL-WOR-03
+    name: create_work_request
+    risk_class: R2
+    scopes: [request.create]
+    description: "Create a work request or finding from agent analysis with origin=agent and evidence links."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DEM-001]
+  - id: TOOL-WOR-04
+    name: create_work_order_draft
+    risk_class: R2
+    scopes: [wo.create]
+    description: "Create a draft work order (Draft state only) linked to source evidence; release is a human/deterministic transition."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-WOR-023]
+  - id: TOOL-WOR-05
+    name: add_work_order_comment
+    risk_class: R1
+    scopes: [wo.comment]
+    description: "Add a labeled agent comment to a work order thread."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-WOR-024]
+  - id: TOOL-WOR-06
+    name: link_requests
+    risk_class: R1
+    scopes: [request.link]
+    description: "Link duplicate or related requests without deleting originals."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DEM-005]
+  - id: TOOL-PLN-01
+    name: get_backlog
+    risk_class: R0
+    scopes: [plan.read]
+    description: "Return backlog by craft, priority, readiness, with aging."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-PLN-006]
+  - id: TOOL-PLN-02
+    name: check_readiness
+    risk_class: R0
+    scopes: [plan.read]
+    description: "Evaluate readiness gates for a work order or package; returns pass/fail per gate with reasons (deterministic)."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-PLN-005]
+  - id: TOOL-PLN-03
+    name: propose_schedule
+    risk_class: R2
+    scopes: [plan.schedule.propose]
+    description: "Run the deterministic solver for a horizon and constraints; returns a schedule diff for human decision."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-PLN-023]
+  - id: TOOL-PLN-04
+    name: draft_job_plan
+    risk_class: R2
+    scopes: [plan.jobplan.draft]
+    description: "Create a draft job plan or package with citations; diff against baseline; requires approval to activate."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-PLN-007]
+  - id: TOOL-INV-01
+    name: check_stock
+    risk_class: R0
+    scopes: [inventory.read]
+    description: "Authoritative stock check with reservations, substitutes (approved equivalence), and lead times."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-INV-003]
+  - id: TOOL-INV-02
+    name: reserve_parts
+    risk_class: R2
+    scopes: [inventory.reserve]
+    description: "Create a reservation request; dry-run shows availability result; execution goes through the authoritative inventory domain."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-INV-002]
+  - id: TOOL-PRC-01
+    name: draft_requisition
+    risk_class: R3
+    scopes: [procurement.draft]
+    description: "Draft a purchase requisition for human approval; never submits (CON-005)."
+    idempotent: true
+    dry_run: true
+    approval: always
+    output: references_plus_bounded_summary
+    requirements: [REQ-PRC-001]
+  - id: TOOL-KNW-01
+    name: search_documents
+    risk_class: R0
+    scopes: [doc.read]
+    description: "Retrieve document chunks with source, page, revision, effective status; classification filtered."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DOC-005]
+  - id: TOOL-KNW-02
+    name: get_failure_history
+    risk_class: R0
+    scopes: [wo.read, reliability.read]
+    description: "Return similar failure cases by class, symptom, cause, remedy with references."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DOC-008]
+  - id: TOOL-KNW-03
+    name: index_document
+    risk_class: R1
+    scopes: [doc.index]
+    description: "Submit a document to the ingestion pipeline with metadata; indexing only, no content change."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DOC-004]
+  - id: TOOL-REL-01
+    name: get_failure_modes
+    risk_class: R0
+    scopes: [reliability.read]
+    description: "Return FMEA entries, strategies, P-F intervals, and repeat-failure flags for an asset or class."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-REL-004]
+  - id: TOOL-REL-02
+    name: propose_strategy_change
+    risk_class: R3
+    scopes: [reliability.strategy.propose]
+    description: "Create a change request proposal for a strategy or PM interval; review and approval workflow applies (REQ-REL-007)."
+    idempotent: true
+    dry_run: true
+    approval: always
+    output: references_plus_bounded_summary
+    requirements: [REQ-REL-011]
+  - id: TOOL-COL-01
+    name: send_notification
+    risk_class: R2
+    scopes: [notification.send]
+    description: "Queue a notification through the notification engine (budgets, expected response, templates, quiet hours); external recipients are R3."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-COL-010]
+  - id: TOOL-COL-02
+    name: draft_message
+    risk_class: R1
+    scopes: [notification.draft]
+    description: "Render a message draft by role and language from structured payload; safety text only from approved templates."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-COL-009]
+  - id: TOOL-SAF-01
+    name: check_permit_requirements
+    risk_class: R0
+    scopes: [safety.read]
+    description: "Return permits, isolations, qualifications, and hazards required for a job (advisory)."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-SAF-010]
+  - id: TOOL-SAF-02
+    name: get_isolation_status
+    risk_class: R0
+    scopes: [safety.read]
+    description: "Return current permit and isolation status with source and staleness."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-SAF-001]
+  - id: TOOL-DGM-01
+    name: find_data_issues
+    risk_class: R0
+    scopes: [dq.read]
+    description: "List data-quality issues by domain and severity."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DGM-002]
+  - id: TOOL-DGM-02
+    name: propose_data_fix
+    risk_class: R1
+    scopes: [dq.propose]
+    description: "Propose a data fix with evidence; comment/tag-class fixes may be auto-applied at L3 per policy."
+    idempotent: true
+    dry_run: true
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-DGM-013]
+  - id: TOOL-KPI-01
+    name: get_kpis
+    risk_class: R0
+    scopes: [kpi.read]
+    description: "Return KPI values with definition versions and guardrail pairs."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-KPI-001]
+  - id: TOOL-RPT-01
+    name: draft_report
+    risk_class: R1
+    scopes: [report.draft]
+    description: "Generate a report draft (digest, handover, weekly) from deterministic data with optional narrative."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-KPI-008]
+  - id: TOOL-ADM-01
+    name: get_settings
+    risk_class: R0
+    scopes: [settings.read]
+    description: "Read effective settings relevant to the agent (non-sensitive)."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-ADM-001]
+  - id: TOOL-PRP-01
+    name: submit_proposal
+    risk_class: R1
+    scopes: [proposal.create]
+    description: "Submit a structured proposal conforming to proposal.json; the policy gate routes it."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-AGT-008]
+  - id: TOOL-FDB-01
+    name: record_feedback
+    risk_class: R1
+    scopes: [feedback.create]
+    description: "Record feedback or outcome linked to a run or proposal for learning loops."
+    idempotent: true
+    dry_run: false
+    approval: policy
+    output: references_plus_bounded_summary
+    requirements: [REQ-AGT-111]
+  - id: TOOL-ERP-01
+    name: post_to_erp
+    risk_class: R3
+    scopes: [erp.post]
+    description: "Post an approved typed message via the ERP adapter. Callable only by the execution step after a recorded human approval; never directly by planning agents."
+    idempotent: true
+    dry_run: true
+    approval: always
+    agent_callable: after_approval_only
+    output: references_plus_bounded_summary
+    requirements: [REQ-ERP-105]
+prohibited:
+  - { id: PROHIBITED-01, action: issue or approve a permit to work }
+  - { id: PROHIBITED-02, action: confirm isolation or lock verification }
+  - { id: PROHIBITED-03, action: write, set, or command any OT point (OPC UA write, Modbus write, MQTT command topic) }
+  - { id: PROHIBITED-04, action: change authorization, roles, or credentials }
+  - { id: PROHIBITED-05, action: change autonomy matrix, delegations of others, or kill-switch state }
+  - { id: PROHIBITED-06, action: acknowledge, shelve, or suppress native SCADA/DCS alarms }
+  - { id: PROHIBITED-07, action: post financial entries without recorded human approval }
+  - { id: PROHIBITED-08, action: alter or generate safety-critical text (LOTO, permit conditions, stop-work) }

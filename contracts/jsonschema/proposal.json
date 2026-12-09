@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/proposal.json",
+  "title": "Proposal",
+  "description": "Structured agent recommendation (CON-024, REQ-AGT-008).",
+  "type": "object",
+  "required": ["id", "agent_id", "agent_version", "subject", "evidence", "confidence", "proposed_actions", "policy_decision", "expires_at"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "agent_id": { "type": "string", "pattern": "^AGT-[0-9]{2}$" },
+    "agent_version": { "type": "string" },
+    "subject": { "type": "object", "required": ["type", "id"], "properties": { "type": { "type": "string" }, "id": { "type": "string" } } },
+    "title": { "type": "object", "additionalProperties": { "type": "string" } },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["type", "ref"], "properties": { "type": { "type": "string" }, "ref": { "type": "string" }, "summary": { "type": "string" }, "page": { "type": "integer" }, "revision": { "type": "string" } } } },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "uncertainty_notes": { "type": "array", "items": { "type": "string" } },
+    "alternatives": { "type": "array", "items": { "type": "object", "properties": { "summary": { "type": "string" }, "tradeoff": { "type": "string" } } } },
+    "proposed_actions": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["tool_id", "args", "risk_class"], "properties": { "tool_id": { "type": "string", "pattern": "^TOOL-[A-Z]+-[0-9]{2}$" }, "args": { "type": "object" }, "risk_class": { "enum": ["R0", "R1", "R2", "R3"] }, "dry_run_diff": { "type": "object" } } } },
+    "impact": { "type": "object", "properties": { "cost_estimate": { "type": "object" }, "downtime_estimate": { "type": "object" }, "risk_notes": { "type": "string" } } },
+    "policy_decision": { "type": "object", "required": ["outcome", "reason"], "properties": { "outcome": { "enum": ["inform", "propose", "act", "deny"] }, "reason": { "type": "string" }, "required_approver_roles": { "type": "array", "items": { "type": "string" } }, "matrix_version": { "type": "string" } } },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "locale_variants": { "type": "object", "additionalProperties": { "type": "object" } }
+  },
+  "additionalProperties": false
+}

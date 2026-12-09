@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/erp/material-reservation-request.json",
+  "title": "MaterialReservationRequest",
+  "type": "object",
+  "required": ["message_id", "idempotency_key", "source_system", "source_ref", "tenant", "correlation_id", "item", "quantity", "needed_by"],
+  "properties": {
+    "message_id": { "type": "string" },
+    "idempotency_key": { "type": "string" },
+    "source_system": { "type": "string" },
+    "source_ref": { "type": "string", "description": "Work order id" },
+    "tenant": { "type": "string" },
+    "correlation_id": { "type": "string" },
+    "trace_id": { "type": "string" },
+    "item": { "type": "object", "required": ["erp_item_id"], "properties": { "erp_item_id": { "type": "string" }, "substitute_ok": { "type": "boolean" } } },
+    "quantity": { "type": "object", "required": ["value", "unit"], "properties": { "value": { "type": "number" }, "unit": { "type": "string" } } },
+    "storeroom": { "type": "string" },
+    "needed_by": { "type": "string", "format": "date-time" },
+    "schema_version": { "type": "string" }
+  },
+  "additionalProperties": false
+}

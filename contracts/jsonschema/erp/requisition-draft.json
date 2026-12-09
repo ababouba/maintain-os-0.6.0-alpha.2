@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/erp/requisition-draft.json",
+  "title": "RequisitionDraft",
+  "type": "object",
+  "required": ["message_id", "idempotency_key", "source_system", "source_ref", "tenant", "lines", "requested_by", "approval_ref"],
+  "properties": {
+    "message_id": { "type": "string" },
+    "idempotency_key": { "type": "string" },
+    "source_system": { "type": "string" },
+    "source_ref": { "type": "string" },
+    "tenant": { "type": "string" },
+    "correlation_id": { "type": "string" },
+    "requested_by": { "type": "string" },
+    "approval_ref": { "type": "string", "description": "Human approval record; required for posting (CON-005)" },
+    "cost_center": { "type": "string" },
+    "lines": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["erp_item_id", "quantity"], "properties": { "erp_item_id": { "type": "string" }, "description": { "type": "string" }, "quantity": { "type": "object", "required": ["value", "unit"], "properties": { "value": { "type": "number" }, "unit": { "type": "string" } } }, "needed_by": { "type": "string", "format": "date-time" }, "preferred_vendor": { "type": "string" } } } },
+    "schema_version": { "type": "string" }
+  },
+  "additionalProperties": false
+}

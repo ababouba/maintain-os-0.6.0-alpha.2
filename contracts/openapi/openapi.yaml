@@ -1,0 +1,415 @@
+openapi: 3.1.0
+info:
+  title: Agentic CMMS API
+  version: 0.1.0
+  summary: Contract-first API for the CMMS core, OT data spine, agents, and collaboration.
+  description: |
+    Source of truth for server stubs and client SDKs (REQ-PLT-011). Unsafe methods require Idempotency-Key (REQ-PLT-012).
+    Errors use RFC 9457 problem details (REQ-PLT-014). Every operation declares x-permissions (REQ-SEC-001).
+  license: { name: Apache-2.0, identifier: Apache-2.0 }
+servers:
+  - url: https://{host}/v1
+    variables: { host: { default: localhost:8000 } }
+security:
+  - oidc: [openid]
+tags:
+  - { name: assets }
+  - { name: demand }
+  - { name: orders }
+  - { name: signals }
+  - { name: conditions }
+  - { name: agents }
+  - { name: collab }
+  - { name: inventory }
+  - { name: integration }
+  - { name: platform }
+  - { name: users }
+paths:
+  /users:
+    get:
+      tags: [users]
+      operationId: listTenantUsers
+      summary: List tenant users for authorized administrators
+      x-permissions: [user.manage]
+      responses:
+        '200':
+          description: Tenant user list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ManagedUser'
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [users]
+      operationId: createTenantUser
+      summary: Create a user and return a temporary password exactly once
+      x-permissions: [user.manage]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ManagedUserCreate' } } } }
+      responses:
+        '201':
+          description: Created; the temporary password is returned once and is not persisted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedUserCreated'
+        default: { $ref: '#/components/responses/Problem' }
+  /users/{userId}:
+    patch:
+      tags: [users]
+      operationId: updateTenantUser
+      x-permissions: [user.manage]
+      parameters: [ { name: userId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ManagedUserPatch' } } } }
+      responses:
+        '200': { description: Updated user }
+        '409': { $ref: '#/components/responses/Problem' }
+  /users/{userId}/password-reset:
+    post:
+      tags: [users]
+      operationId: resetTenantUserPassword
+      summary: Issue a temporary secret and revoke the user's sessions
+      x-permissions: [user.manage]
+      parameters: [ { name: userId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: Temporary password returned once and never stored }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/password:
+    post:
+      tags: [users]
+      operationId: changeOwnPassword
+      summary: Change password; request fingerprint is deliberately not persisted
+      x-permissions: [user.password.change]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PasswordChange' } } } }
+      responses:
+        '200': { description: Password changed and other sessions revoked }
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /assets:
+    get:
+      tags: [assets]
+      operationId: listAssets
+      summary: Search and list assets
+      x-permissions: [asset.read]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - { name: q, in: query, schema: { type: string } }
+        - { name: location_id, in: query, schema: { type: string, format: uuid } }
+        - { name: class, in: query, schema: { type: string } }
+        - { name: criticality, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Page of assets, content: { application/json: { schema: { $ref: '#/components/schemas/AssetPage' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [assets]
+      operationId: createAsset
+      x-permissions: [asset.write]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AssetCreate' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Asset' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /assets/{assetId}:
+    get:
+      tags: [assets]
+      operationId: getAsset
+      x-permissions: [asset.read]
+      parameters: [ { $ref: '#/components/parameters/AssetId' } ]
+      responses:
+        '200': { description: Asset, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: '#/components/schemas/Asset' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [assets]
+      operationId: updateAsset
+      x-permissions: [asset.write]
+      parameters:
+        - $ref: '#/components/parameters/AssetId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AssetPatch' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Asset' } } } }
+        '412': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /assets/{assetId}/timeline:
+    get:
+      tags: [assets]
+      operationId: getAssetTimeline
+      x-permissions: [asset.read]
+      parameters: [ { $ref: '#/components/parameters/AssetId' }, { $ref: '#/components/parameters/Cursor' } ]
+      responses:
+        '200': { description: Timeline entries, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/TimelineEntry' } }, next_cursor: { type: [string, 'null'] } } } } } }
+  /work-requests:
+    post:
+      tags: [demand]
+      operationId: createWorkRequest
+      x-permissions: [request.create]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/WorkRequestCreate' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/WorkRequest' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /work-orders:
+    get:
+      tags: [orders]
+      operationId: listWorkOrders
+      x-permissions: [wo.read]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' }, { name: state, in: query, schema: { type: string } }, { name: asset_id, in: query, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/WorkOrderPage' } } } }
+    post:
+      tags: [orders]
+      operationId: createWorkOrder
+      x-permissions: [wo.create]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/WorkOrderCreate' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/WorkOrder' } } } }
+  /work-orders/{workOrderId}/transitions:
+    post:
+      tags: [orders]
+      operationId: transitionWorkOrder
+      summary: Execute a state transition through the deterministic engine (REQ-WOR-009)
+      x-permissions: [wo.transition]
+      parameters: [ { $ref: '#/components/parameters/WorkOrderId' }, { $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/IfMatch' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TransitionRequest' } } } }
+      responses:
+        '200': { description: Transitioned, content: { application/json: { schema: { $ref: '#/components/schemas/WorkOrder' } } } }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /signals:
+    get:
+      tags: [signals]
+      operationId: listSignals
+      x-permissions: [signal.read]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { name: asset_id, in: query, schema: { type: string, format: uuid } }, { name: quality, in: query, schema: { type: string, enum: [good, uncertain, bad, stale] } } ]
+      responses:
+        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/SignalPage' } } } }
+  /signals/{signalId}/samples:
+    get:
+      tags: [signals]
+      operationId: querySignalSamples
+      summary: Time-range query with server-side aggregation (rollups)
+      x-permissions: [signal.read]
+      parameters:
+        - { name: signalId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: resolution, in: query, schema: { type: string, enum: [raw, 1m, 15m, 1h, 1d] } }
+        - { name: max_points, in: query, schema: { type: integer, maximum: 20000 } }
+      responses:
+        '200': { description: Series, content: { application/json: { schema: { $ref: '#/components/schemas/SignalSeries' } } } }
+  /signal-bindings:
+    post:
+      tags: [signals]
+      operationId: proposeSignalBinding
+      x-permissions: [signal.bind.propose]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SignalBindingProposal' } } } }
+      responses:
+        '202': { description: Proposed }
+  /condition-events:
+    get:
+      tags: [conditions]
+      operationId: listConditionEvents
+      x-permissions: [event.read]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { name: status, in: query, schema: { type: string } }, { name: asset_id, in: query, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/ConditionEventPage' } } } }
+  /condition-events/{eventId}/assessment:
+    post:
+      tags: [conditions]
+      operationId: assessConditionEvent
+      x-permissions: [event.assess]
+      parameters: [ { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventAssessment' } } } }
+      responses:
+        '200': { description: Assessed }
+  /proposals:
+    get:
+      tags: [agents]
+      operationId: listProposals
+      x-permissions: [proposal.read]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { name: status, in: query, schema: { type: string } }, { name: agent_id, in: query, schema: { type: string } } ]
+      responses:
+        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/ProposalPage' } } } }
+  /proposals/{proposalId}/decision:
+    post:
+      tags: [agents]
+      operationId: decideProposal
+      summary: Approve, edit-and-approve, reject, or defer a proposal; resumes the agent graph interrupt
+      x-permissions: [proposal.decide]
+      parameters: [ { name: proposalId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProposalDecision' } } } }
+      responses:
+        '200': { description: Decided }
+        '403': { $ref: '#/components/responses/Problem' }
+  /delegations:
+    post:
+      tags: [agents]
+      operationId: createDelegation
+      x-permissions: [delegation.grant]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DelegationCreate' } } } }
+      responses:
+        '201': { description: Created }
+  /delegations/{delegationId}:
+    delete:
+      tags: [agents]
+      operationId: revokeDelegation
+      x-permissions: [delegation.revoke]
+      parameters: [ { name: delegationId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '204': { description: Revoked }
+  /agents/kill-switch:
+    post:
+      tags: [agents]
+      operationId: setKillSwitch
+      x-permissions: [agent.killswitch]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [engaged], properties: { engaged: { type: boolean }, scope: { type: string, enum: [tenant, site, agent] }, target: { type: string }, reason: { type: string } } } } } }
+      responses:
+        '200': { description: Applied }
+  /chat/threads:
+    post:
+      tags: [collab]
+      operationId: createChatThread
+      x-permissions: [chat.use]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatThreadCreate' } } } }
+      responses:
+        '201': { description: Created }
+  /chat/threads/{threadId}/messages:
+    post:
+      tags: [collab]
+      operationId: postChatMessage
+      summary: Send a message; response streams AG-UI events over SSE
+      x-permissions: [chat.use]
+      parameters: [ { name: threadId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatMessageCreate' } } } }
+      responses:
+        '200': { description: AG-UI event stream, content: { text/event-stream: { schema: { type: string } } } }
+  /notifications/acknowledgements:
+    post:
+      tags: [collab]
+      operationId: acknowledgeNotification
+      x-permissions: [notification.ack]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [notification_id], properties: { notification_id: { type: string, format: uuid }, response: { type: string } } } } } }
+      responses:
+        '204': { description: Acknowledged }
+  /inventory/reservations:
+    post:
+      tags: [inventory]
+      operationId: createReservation
+      x-permissions: [inventory.reserve]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ReservationCreate' } } } }
+      responses:
+        '201': { description: Reserved }
+        '409': { $ref: '#/components/responses/Problem' }
+  /integration/messages:
+    get:
+      tags: [integration]
+      operationId: listIntegrationMessages
+      x-permissions: [integration.read]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { name: status, in: query, schema: { type: string, enum: [pending, sent, acknowledged, failed, compensated] } } ]
+      responses:
+        '200': { description: Ledger page }
+  /integration/messages/{messageId}/retry:
+    post:
+      tags: [integration]
+      operationId: retryIntegrationMessage
+      x-permissions: [integration.retry]
+      parameters: [ { name: messageId, in: path, required: true, schema: { type: string, format: uuid } }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '202': { description: Retry scheduled }
+  /audit/events:
+    get:
+      tags: [platform]
+      operationId: listAuditEvents
+      x-permissions: [audit.read]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { name: entity_type, in: query, schema: { type: string } }, { name: entity_id, in: query, schema: { type: string } } ]
+      responses:
+        '200': { description: Page }
+  /health:
+    get:
+      tags: [platform]
+      operationId: getHealth
+      security: []
+      x-permissions: []
+      responses:
+        '200': { description: Healthy }
+components:
+  securitySchemes:
+    oidc: { type: openIdConnect, openIdConnectUrl: https://idp.example.invalid/.well-known/openid-configuration }
+  parameters:
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    IfMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+    AssetId: { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    WorkOrderId: { name: workOrderId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties: { type: { type: string, format: uri }, title: { type: string }, status: { type: integer }, detail: { type: string }, code: { type: string }, trace_id: { type: string }, errors: { type: array, items: { type: object } } }
+    Quantity:
+      type: object
+      required: [value, unit]
+      properties: { value: { type: number }, unit: { type: string, description: UCUM or registry unit code } }
+    Asset:
+      type: object
+      required: [id, tag, class, status]
+      properties:
+        id: { type: string, format: uuid }
+        tag: { type: string }
+        name: { type: object, additionalProperties: { type: string }, description: Localized names by BCP 47 tag }
+        class: { type: string }
+        status: { type: string, enum: [planned, commissioning, operating, standby, decommissioned, retired] }
+        criticality: { type: string }
+        location_id: { type: string, format: uuid }
+        attributes: { type: object, additionalProperties: true }
+    AssetCreate: { allOf: [ { $ref: '#/components/schemas/Asset' } ], required: [tag, class] }
+    AssetPatch: { type: object, additionalProperties: true }
+    AssetPage: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Asset' } }, next_cursor: { type: [string, 'null'] } } }
+    TimelineEntry: { type: object, properties: { at: { type: string, format: date-time }, kind: { type: string }, ref: { type: string }, summary: { type: string } } }
+    WorkRequest:
+      type: object
+      properties: { id: { type: string, format: uuid }, asset_id: { type: string, format: uuid }, symptom: { type: string }, origin: { type: string, enum: [person, signal, inspection, agent, system] }, reporter_id: { type: string }, media: { type: array, items: { type: string } }, status: { type: string } }
+    WorkRequestCreate: { allOf: [ { $ref: '#/components/schemas/WorkRequest' } ], required: [symptom, origin] }
+    WorkOrder:
+      type: object
+      properties: { id: { type: string, format: uuid }, number: { type: string }, type: { type: string }, state: { type: string }, asset_id: { type: string, format: uuid }, priority: { type: string }, source_links: { type: array, items: { type: object } }, version: { type: integer } }
+    WorkOrderCreate: { allOf: [ { $ref: '#/components/schemas/WorkOrder' } ], required: [type, asset_id] }
+    WorkOrderPage: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/WorkOrder' } }, next_cursor: { type: [string, 'null'] } } }
+    TransitionRequest: { type: object, required: [transition], properties: { transition: { type: string }, reason: { type: string }, evidence: { type: array, items: { type: object } } } }
+    Signal: { type: object, properties: { id: { type: string, format: uuid }, kind: { type: string }, unit: { type: string }, tag: { type: string }, quality: { type: string }, asset_id: { type: string, format: uuid } } }
+    SignalPage: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Signal' } }, next_cursor: { type: [string, 'null'] } } }
+    SignalSeries: { type: object, properties: { signal_id: { type: string }, unit: { type: string }, resolution: { type: string }, points: { type: array, items: { type: object, properties: { t: { type: string, format: date-time }, v: { type: number }, min: { type: number }, max: { type: number }, q: { type: string } } } } } }
+    SignalBindingProposal: { type: object, required: [tag, asset_id], properties: { tag: { type: string }, asset_id: { type: string, format: uuid }, component_id: { type: string }, unit: { type: string }, kind: { type: string }, confidence: { type: number }, rationale: { type: string } } }
+    ConditionEvent: { type: object, properties: { id: { type: string, format: uuid }, asset_id: { type: string }, severity: { type: string }, confidence: { type: number }, status: { type: string }, indicators: { type: array, items: { type: string } } } }
+    ConditionEventPage: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/ConditionEvent' } }, next_cursor: { type: [string, 'null'] } } }
+    EventAssessment: { type: object, required: [decision], properties: { decision: { type: string, enum: [confirm, dismiss, link_demand, create_demand, merge_incident] }, reason: { type: string } } }
+    ProposalPage: { type: object, properties: { items: { type: array, items: { type: object } }, next_cursor: { type: [string, 'null'] } } }
+    ProposalDecision: { type: object, required: [decision], properties: { decision: { type: string, enum: [approve, edit_approve, reject, defer] }, reason_code: { type: string }, comment: { type: string }, edits: { type: object } } }
+    DelegationCreate: { type: object, required: [agent_id, action_classes, expires_at], properties: { agent_id: { type: string }, action_classes: { type: array, items: { type: string } }, asset_scope: { type: array, items: { type: string } }, expires_at: { type: string, format: date-time } } }
+    ChatThreadCreate: { type: object, properties: { anchor: { type: object, properties: { type: { type: string }, id: { type: string } } }, context: { $ref: '#/components/schemas/WorkspaceContext' } } }
+    ChatMessageCreate: { type: object, required: [text], properties: { text: { type: string }, locale: { type: string }, context: { $ref: '#/components/schemas/WorkspaceContext' }, attachments: { type: array, items: { type: string } } } }
+    WorkspaceContext: { type: object, properties: { site_id: { type: string }, selection: { type: array, items: { type: object, properties: { type: { type: string }, id: { type: string } } } }, time_window: { type: object }, role: { type: string }, locale: { type: string } } }
+    ReservationCreate: { type: object, required: [work_order_id, item_id, quantity], properties: { work_order_id: { type: string, format: uuid }, item_id: { type: string }, quantity: { $ref: '#/components/schemas/Quantity' } } }
+    ManagedUser: { type: object, required: [id, username, name, email, role, active], properties: { id: { type: string, format: uuid }, username: { type: string }, name: { type: string }, email: { type: string, format: email }, role: { type: string, enum: [admin, planner, supervisor, technician, requester] }, locale: { type: string, enum: [en, ar, zh] }, active: { type: boolean }, must_change_password: { type: boolean }, created_at: { type: string, format: date-time } } }
+    ManagedUserCreate: { type: object, required: [username, name, email, role], properties: { username: { type: string, minLength: 3, maxLength: 64 }, name: { type: string, minLength: 1, maxLength: 160 }, email: { type: string, format: email }, role: { type: string, enum: [admin, planner, supervisor, technician, requester] }, locale: { type: string, enum: [en, ar, zh], default: en } } }
+    ManagedUserCreated: { type: object, required: [user, temporary_password, shown_once], properties: { user: { $ref: '#/components/schemas/ManagedUser' }, temporary_password: { type: string, writeOnly: true, description: Returned in the first response only; excluded from audit and idempotency records. }, shown_once: { type: boolean, const: true } } }
+    ManagedUserPatch: { type: object, minProperties: 1, additionalProperties: false, properties: { name: { type: string, maxLength: 160 }, email: { type: string, format: email }, role: { type: string, enum: [admin, planner, supervisor, technician, requester] }, locale: { type: string, enum: [en, ar, zh] }, active: { type: boolean } } }
+    PasswordChange: { type: object, required: [current_password, new_password], properties: { current_password: { type: string, writeOnly: true, maxLength: 128 }, new_password: { type: string, writeOnly: true, minLength: 12, maxLength: 128 } } }

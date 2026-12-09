@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-cmms.invalid/schemas/signal-sample.json",
+  "title": "SignalSample",
+  "description": "Normalized OT sample published to the UNS by the edge gateway (REQ-PLT-035: unit and quality mandatory).",
+  "type": "object",
+  "required": ["v", "u", "q", "ts", "seq"],
+  "properties": {
+    "v": { "type": ["number", "boolean", "string", "null"], "description": "Value; null with q=bad is allowed" },
+    "u": { "type": "string", "description": "Unit code (SI-normalized by the gateway, or the source unit with scaling declared in the signal catalog)" },
+    "q": { "type": "string", "enum": ["good", "uncertain", "bad", "stale"] },
+    "ts": { "type": "string", "format": "date-time", "description": "Source timestamp (UTC)" },
+    "seq": { "type": "integer", "description": "Per-signal monotonically increasing sequence for dedupe" },
+    "gw": { "type": "string", "description": "Gateway id" },
+    "tag": { "type": "string", "description": "Source tag name" },
+    "regime_hint": { "type": "string" }
+  },
+  "additionalProperties": false
+}
